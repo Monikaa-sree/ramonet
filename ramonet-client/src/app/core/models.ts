@@ -47,3 +47,18 @@ export interface SmartJoinBrief {
   openQuestions: string[];
   pendingTasks: string[];
 }
+
+// ---- Shapes returned by the real API ----
+export interface AuthResponse {
+  token: string;
+  userId: number;
+  displayName: string;
+}
+
+export interface RoomDto {
+  id: number;
+  name: string;
+  joinCode: string;
+  memberCount: number;
+  role: 'Owner' | 'Member';
+}
