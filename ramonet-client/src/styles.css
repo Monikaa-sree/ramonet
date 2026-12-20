@@ -1,1 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
+/* Bootstrap 5.3.9 styles for the whole app */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+body {
+  background: #f8f9fa;
+}
