@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using RAMONET.API.Data;
+using RAMONET.API.Hubs;
 using RAMONET.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,9 @@ builder.Services.AddDbContext<RamonetDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<EventService>();
+builder.Services.AddScoped<SmartJoinService>();
+builder.Services.AddSignalR();
 
 // JWT login. The secret key is NOT in this file: it comes from dotnet user-secrets.
 var jwtKey = builder.Configuration["Jwt:Key"];
@@ -89,5 +93,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<RoomHub>("/hubs/room");
 
 app.Run();

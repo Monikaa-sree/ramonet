@@ -62,3 +62,16 @@ export interface RoomDto {
   memberCount: number;
   role: 'Owner' | 'Member';
 }
+
+// An event as the API sends it (REST list AND live SignalR "EventAdded").
+export interface EventDto {
+  id: number;
+  roomId: number;
+  userId: number;
+  userName: string;
+  type: EventType;
+  text: string;
+  pageId: number | null;
+  blockIndex: number | null;
+  createdAtUtc: string;
+}

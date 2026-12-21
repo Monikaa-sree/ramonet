@@ -1,32 +1,38 @@
-import { Component, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { EventType, SessionEvent, TaskItem } from '../../core/models';
-import {
-  SAMPLE_BRIEF,
-  SAMPLE_EVENTS,
-  SAMPLE_PAGE_BLOCKS,
-  SAMPLE_PAGE_TITLE,
-  SAMPLE_TASKS,
-} from '../../core/sample-data';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ApiService } from '../../core/api.service';
+import { errorMessage } from '../../core/http-error';
+import { EventDto, EventType, RoomDto } from '../../core/models';
+import { RealtimeService } from '../../core/realtime.service';
+import { SAMPLE_PAGE_BLOCKS, SAMPLE_PAGE_TITLE } from '../../core/sample-data';
 
 @Component({
   selector: 'app-room',
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe],
   template: `
     <div class="container-fluid py-3">
-      <div class="alert alert-warning small py-2">
-        Sample data: nothing here is saved or shared yet. Real-time arrives in Milestone 6.
+      @if (error()) {
+        <div class="alert alert-danger py-2 small">{{ error() }}</div>
+      }
+
+      <div class="d-flex align-items-center mb-3">
+        <h1 class="h5 mb-0 me-3">{{ room()?.name }}</h1>
+        <span class="badge" [class]="connected() ? 'text-bg-success' : 'text-bg-warning'">
+          {{ connected() ? 'Live' : 'Connecting...' }}
+        </span>
       </div>
 
       <div class="row g-3">
-        <!-- Shared page (reader view) -->
+        <!-- Reader (still sample text until the page reader is built) -->
         <div class="col-lg-5">
           <div class="card h-100">
             <div class="card-header fw-semibold">{{ pageTitle }}</div>
             <div class="card-body">
-              <p class="text-muted small">Click a paragraph to highlight it for everyone.</p>
+              <p class="text-muted small">Click a paragraph to highlight it for everyone in the room.</p>
               @for (block of blocks; track block.index) {
-                <p class="block p-2 rounded" [class.highlighted]="isHighlighted(block.index)" (click)="highlight(block.index, block.text)">
+                <p class="block p-2 rounded" [class.highlighted]="highlighted().has(block.index)" (click)="highlight(block.index, block.text)">
                   {{ block.text }}
                 </p>
               }
@@ -34,7 +40,7 @@ import {
           </div>
         </div>
 
-        <!-- Activity feed -->
+        <!-- Live activity -->
         <div class="col-lg-4">
           <div class="card h-100">
             <div class="card-header fw-semibold">Activity</div>
@@ -42,9 +48,12 @@ import {
               @for (e of events(); track e.id) {
                 <div class="mb-2">
                   <span class="badge" [class]="badgeClass(e.type)">{{ e.type }}</span>
-                  <small class="text-muted ms-1">{{ e.user }} · {{ e.time }}</small>
+                  <small class="text-muted ms-1">{{ e.userName }} · {{ e.createdAtUtc | date: 'shortTime' }}</small>
                   <div>{{ e.text }}</div>
                 </div>
+              }
+              @if (events().length === 0) {
+                <p class="text-muted">No activity yet.</p>
               }
             </div>
             <div class="card-footer">
@@ -62,65 +71,19 @@ import {
           </div>
         </div>
 
-        <!-- Tasks and Smart Join -->
+        <!-- Room info -->
         <div class="col-lg-3">
           <div class="card mb-3">
-            <div class="card-header fw-semibold">Tasks</div>
-            <ul class="list-group list-group-flush">
-              @for (t of tasks(); track t.id) {
-                <li class="list-group-item">
-                  <input class="form-check-input me-2" type="checkbox" [checked]="t.isDone" (change)="toggleTask(t)" />
-                  <span [class.text-decoration-line-through]="t.isDone">{{ t.title }}</span>
-                </li>
-              }
+            <div class="card-header fw-semibold">Room</div>
+            <ul class="list-group list-group-flush small">
+              <li class="list-group-item">Join code: <strong class="fs-5">{{ room()?.joinCode }}</strong></li>
+              <li class="list-group-item">Members: {{ room()?.memberCount }}</li>
+              <li class="list-group-item">Your role: {{ room()?.role }}</li>
             </ul>
-            <div class="card-footer">
-              <div class="input-group input-group-sm">
-                <input class="form-control" placeholder="New task" [(ngModel)]="taskText" name="taskText" (keyup.enter)="addTask()" />
-                <button class="btn btn-outline-primary" type="button" (click)="addTask()">Add</button>
-              </div>
-            </div>
           </div>
-
-          <button class="btn btn-success w-100 mb-3" type="button" (click)="showBrief.set(!showBrief())">
-            Smart Join briefing
-          </button>
-
-          @if (showBrief()) {
-            <div class="card border-success">
-              <div class="card-body small">
-                <p class="fw-semibold mb-2">{{ brief.headline }}</p>
-                <div class="fw-semibold">Pages</div>
-                @for (p of brief.pages; track p.title) {
-                  <div>{{ p.title }}</div>
-                  <ul>
-                    @for (h of p.highlights; track h) {
-                      <li>{{ h }}</li>
-                    }
-                  </ul>
-                }
-                <div class="fw-semibold">Decisions</div>
-                <ul>
-                  @for (d of brief.decisions; track d) {
-                    <li>{{ d }}</li>
-                  }
-                </ul>
-                <div class="fw-semibold">Key discussion</div>
-                <ul>
-                  @for (d of brief.discussion; track d) {
-                    <li>{{ d }}</li>
-                  }
-                </ul>
-                <div class="fw-semibold">Pending tasks</div>
-                <ul class="mb-0">
-                  @for (t of brief.pendingTasks; track t) {
-                    <li>{{ t }}</li>
-                  }
-                </ul>
-                <p class="text-muted mt-2 mb-0">Sample text. The real briefing is rule-based, not AI.</p>
-              </div>
-            </div>
-          }
+          <div class="alert alert-secondary small">
+            Tasks and the Smart Join briefing come next.
+          </div>
         </div>
       </div>
     </div>
@@ -133,52 +96,93 @@ import {
   `,
 })
 export class Room {
+  private api = inject(ApiService);
+  private realtime = inject(RealtimeService);
+  private router = inject(Router);
+  private roomId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+
   pageTitle = SAMPLE_PAGE_TITLE;
   blocks = SAMPLE_PAGE_BLOCKS;
-  brief = SAMPLE_BRIEF;
 
-  events = signal<SessionEvent[]>(SAMPLE_EVENTS);
-  tasks = signal<TaskItem[]>(SAMPLE_TASKS);
-  highlighted = signal<number[]>([3]);
-  showBrief = signal(false);
+  room = signal<RoomDto | null>(null);
+  events = signal<EventDto[]>([]);
+  connected = signal(false);
+  error = signal('');
+
+  // Which paragraphs are highlighted = derived from Highlight events.
+  highlighted = computed(
+    () =>
+      new Set(
+        this.events()
+          .filter((e) => e.type === 'Highlight' && e.blockIndex !== null)
+          .map((e) => e.blockIndex as number),
+      ),
+  );
 
   messageType: EventType = 'Message';
   messageText = '';
-  taskText = '';
 
-  private nextEventId = 100;
-  private nextTaskId = 100;
-
-  isHighlighted(index: number) {
-    return this.highlighted().includes(index);
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.realtime.close());
+    this.start();
   }
 
-  highlight(index: number, text: string) {
-    if (this.isHighlighted(index)) return;
-    this.highlighted.update((list) => [...list, index]);
-    this.addEvent('Highlight', text);
+  private async start() {
+    // 1. Who am I in this room?
+    this.api.room(this.roomId).subscribe({
+      next: (r) => this.room.set(r),
+      error: () => this.router.navigateByUrl('/lobby'), // not a member / no such room
+    });
+
+    try {
+      // 2. Connect and join the live group FIRST, so nothing is missed...
+      await this.realtime.open(this.roomId, {
+        onEvent: (e) => this.merge([e]),
+        onReconnected: () => this.loadMissed(),
+        onStateChange: (c) => this.connected.set(c),
+      });
+    } catch {
+      this.error.set('Live connection failed. Is the API running?');
+    }
+
+    // 3. ...then load history. Merging by id removes any duplicates.
+    this.loadMissed();
+  }
+
+  private loadMissed() {
+    const last = this.events().at(-1)?.id ?? 0;
+    this.api.events(this.roomId, last).subscribe({
+      next: (list) => this.merge(list),
+      error: (err) => this.error.set(errorMessage(err)),
+    });
+  }
+
+  // Adds events, drops duplicates (same id), keeps them sorted by id.
+  private merge(incoming: EventDto[]) {
+    this.events.update((current) => {
+      const byId = new Map(current.map((e) => [e.id, e]));
+      for (const e of incoming) byId.set(e.id, e);
+      return [...byId.values()].sort((a, b) => a.id - b.id);
+    });
   }
 
   send() {
     const text = this.messageText.trim();
     if (!text) return;
-    this.addEvent(this.messageType, text);
+    this.post({ type: this.messageType, text });
     this.messageText = '';
   }
 
-  addTask() {
-    const title = this.taskText.trim();
-    if (!title) return;
-    this.tasks.update((list) => [...list, { id: this.nextTaskId++, title, isDone: false }]);
-    this.addEvent('TaskAdded', title);
-    this.taskText = '';
+  highlight(index: number, text: string) {
+    if (this.highlighted().has(index)) return;
+    this.post({ type: 'Highlight', text, blockIndex: index });
   }
 
-  toggleTask(task: TaskItem) {
-    this.tasks.update((list) =>
-      list.map((t) => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)),
-    );
-    if (!task.isDone) this.addEvent('TaskCompleted', task.title);
+  private post(body: { type: EventType; text: string; blockIndex?: number }) {
+    this.api.addEvent(this.roomId, body).subscribe({
+      next: (e) => this.merge([e]), // show it at once; the live copy is a harmless duplicate
+      error: (err) => this.error.set(errorMessage(err)),
+    });
   }
 
   badgeClass(type: EventType) {
@@ -191,10 +195,5 @@ export class Room {
       case 'TaskCompleted': return 'text-bg-primary';
       default: return 'text-bg-secondary';
     }
-  }
-
-  private addEvent(type: EventType, text: string) {
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    this.events.update((list) => [...list, { id: this.nextEventId++, type, user: 'You', text, time }]);
   }
 }

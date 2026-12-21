@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using RAMONET.API.Data;
 using RAMONET.API.Dtos;
 using RAMONET.API.Entities;
+using RAMONET.API.Services;
 
 namespace RAMONET.API.Controllers;
 
@@ -19,10 +20,12 @@ public class RoomsController : ControllerBase
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     private readonly RamonetDbContext _db;
+    private readonly EventService _events;
 
-    public RoomsController(RamonetDbContext db)
+    public RoomsController(RamonetDbContext db, EventService events)
     {
         _db = db;
+        _events = events;
     }
 
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -96,8 +99,10 @@ public class RoomsController : ControllerBase
         if (!alreadyMember)
         {
             _db.RoomMembers.Add(new RoomMember { RoomId = room.Id, UserId = userId, Role = Roles.Member });
-            _db.SessionEvents.Add(JoinedEvent(room, userId));
             await _db.SaveChangesAsync();
+
+            // Saves the event AND tells everyone already in the room, live.
+            await _events.AddAsync(room.Id, userId, EventTypes.MemberJoined, $"{CurrentUserName} joined the room");
         }
 
         return Ok(await FindMyRoom(room.Id, userId));
