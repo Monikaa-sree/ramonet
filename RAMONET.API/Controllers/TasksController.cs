@@ -89,8 +89,10 @@ public class TasksController : ControllerBase
             task.CompletedAtUtc = request.IsDone ? DateTime.UtcNow : null;
             await _db.SaveChangesAsync();
 
-            if (request.IsDone)
-                await _events.AddAsync(roomId, userId, EventTypes.TaskCompleted, task.Title);
+            await _events.AddAsync(
+                roomId, userId,
+                request.IsDone ? EventTypes.TaskCompleted : EventTypes.TaskReopened,
+                task.Title);
         }
 
         return Ok(await ToDto(task.Id));

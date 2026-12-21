@@ -1,13 +1,14 @@
-<nav class="navbar navbar-dark bg-dark">
+<nav class="navbar rn-navbar">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold" routerLink="/lobby">RAMONET</a>
+    <a class="rn-brand" routerLink="/lobby">RAMONET</a>
     @if (auth.user(); as u) {
-      <div class="d-flex align-items-center">
-        <span class="navbar-text me-3">{{ u.displayName }}</span>
-        <button type="button" class="btn btn-outline-light btn-sm" (click)="auth.logout()">Log out</button>
+      <div class="d-flex align-items-center gap-2">
+        <span class="rn-avatar">{{ u.displayName.charAt(0).toUpperCase() }}</span>
+        <span class="navbar-text me-2">{{ u.displayName }}</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="auth.logout()">Log out</button>
       </div>
     } @else {
-      <span class="navbar-text small">Shared Intelligence</span>
+      <span class="navbar-text small">Turn Individual Browsing into Shared Intelligence</span>
     }
   </div>
 </nav>

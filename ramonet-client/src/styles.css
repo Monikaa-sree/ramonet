@@ -1,6 +1,196 @@
 /* Bootstrap 5.3.9 styles for the whole app */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
+/* ==========================================================================
+   RAMONET theme: dark crimson, built on Bootstrap's dark mode.
+   Brand colours stay burgundy #800020 and beige #F5F5DC.
+   (index.html sets data-bs-theme="dark" on the <html> tag.)
+   ========================================================================== */
+:root {
+  --rn-burgundy: #800020;
+  --rn-crimson: #d4143a;
+  --rn-crimson-bright: #ff3b5c;
+  --rn-beige: #f5f5dc;
+  --rn-bg: #0a0507;
+  --rn-surface: #140a0e;
+  --rn-line: rgba(212, 20, 58, 0.28);
+}
+
+[data-bs-theme='dark'] {
+  --bs-body-bg: var(--rn-bg);
+  --bs-body-color: #e9e2d3;
+  --bs-body-color-rgb: 233, 226, 211;
+  --bs-secondary-color: rgba(233, 226, 211, 0.62);
+  --bs-emphasis-color: var(--rn-beige);
+  --bs-border-color: var(--rn-line);
+  --bs-primary: var(--rn-crimson);
+  --bs-primary-rgb: 212, 20, 58;
+  --bs-link-color: #ff6b85;
+  --bs-link-color-rgb: 255, 107, 133;
+  --bs-link-hover-color: #ff9aae;
+  --bs-link-hover-color-rgb: 255, 154, 174;
+}
+
 body {
-  background: #f8f9fa;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 520px at 85% -8%, rgba(212, 20, 58, 0.32), transparent 62%),
+    radial-gradient(800px 520px at -8% 108%, rgba(128, 0, 32, 0.38), transparent 60%),
+    var(--rn-bg);
+  background-attachment: fixed;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 20, 58, 0.5) transparent;
+}
+
+/* ---- Cards ---- */
+.card {
+  --bs-card-border-color: var(--rn-line);
+  --bs-card-cap-bg: rgba(212, 20, 58, 0.07);
+  background: linear-gradient(160deg, rgba(212, 20, 58, 0.09), rgba(20, 10, 14, 0.94) 46%), var(--rn-surface);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.card-header { border-radius: 14px 14px 0 0 !important; }
+.card-footer { border-radius: 0 0 14px 14px !important; }
+
+/* ---- Buttons ---- */
+.btn { transition: filter 0.15s, background-color 0.15s, border-color 0.15s; }
+
+.btn-primary {
+  --bs-btn-bg: var(--rn-crimson);
+  --bs-btn-border-color: var(--rn-crimson);
+  --bs-btn-hover-bg: #e5173f;
+  --bs-btn-hover-border-color: #e5173f;
+  --bs-btn-active-bg: var(--rn-burgundy);
+  --bs-btn-active-border-color: var(--rn-burgundy);
+  --bs-btn-disabled-bg: var(--rn-burgundy);
+  --bs-btn-disabled-border-color: var(--rn-burgundy);
+  background-image: linear-gradient(180deg, #e0183f, #b00f2e);
+  box-shadow: 0 6px 18px rgba(212, 20, 58, 0.3);
+}
+.btn-primary:hover { filter: brightness(1.12); }
+
+.btn-outline-primary {
+  --bs-btn-color: #ff6b85;
+  --bs-btn-border-color: rgba(212, 20, 58, 0.6);
+  --bs-btn-hover-bg: var(--rn-crimson);
+  --bs-btn-hover-border-color: var(--rn-crimson);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--rn-burgundy);
+  --bs-btn-active-border-color: var(--rn-burgundy);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #d9cfc0;
+  --bs-btn-border-color: rgba(233, 226, 211, 0.3);
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.08);
+  --bs-btn-hover-border-color: rgba(233, 226, 211, 0.5);
+  --bs-btn-hover-color: #fff;
+}
+
+/* ---- Forms ---- */
+.form-control,
+.form-select {
+  background-color: #10080b;
+  border-color: rgba(233, 226, 211, 0.18);
+  color: var(--bs-body-color);
+}
+.form-control::placeholder { color: rgba(233, 226, 211, 0.4); }
+.form-control:focus,
+.form-select:focus {
+  background-color: #10080b;
+  color: var(--bs-body-color);
+  border-color: var(--rn-crimson);
+  box-shadow: 0 0 0 0.2rem rgba(212, 20, 58, 0.25);
+}
+
+.nav-pills { --bs-nav-pills-link-active-bg: var(--rn-crimson); }
+
+/* ---- Lists and alerts ---- */
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-color: var(--bs-body-color);
+  --bs-list-group-border-color: var(--rn-line);
+  --bs-list-group-action-color: var(--bs-body-color);
+  --bs-list-group-action-hover-bg: rgba(212, 20, 58, 0.12);
+  --bs-list-group-action-hover-color: var(--rn-beige);
+  --bs-list-group-action-active-bg: rgba(212, 20, 58, 0.2);
+  --bs-list-group-action-active-color: var(--rn-beige);
+}
+
+.alert-info,
+.alert-secondary {
+  --bs-alert-bg: rgba(212, 20, 58, 0.08);
+  --bs-alert-border-color: var(--rn-line);
+  --bs-alert-color: var(--bs-body-color);
+}
+
+/* ---- Navigation bar ---- */
+.rn-navbar {
+  --bs-navbar-color: rgba(233, 226, 211, 0.75);
+  background: rgba(10, 5, 7, 0.82);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rn-line);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.rn-brand {
+  color: var(--rn-beige);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+.rn-brand::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: var(--rn-crimson);
+  box-shadow: 0 0 10px var(--rn-crimson-bright);
+}
+
+.rn-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, var(--rn-crimson), var(--rn-burgundy));
+}
+
+/* ---- Page pieces ---- */
+.rn-page { max-width: 1100px; }
+
+.rn-title {
+  color: var(--rn-beige);
+  font-weight: 700;
+  font-size: 1.75rem;
+}
+.rn-sub { color: var(--bs-secondary-color); }
+
+.stat-card { padding: 1rem 1.25rem; }
+.stat-label { color: var(--bs-secondary-color); font-size: 0.85rem; }
+.stat-value { color: var(--rn-beige); font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.stat-bar {
+  height: 3px;
+  border-radius: 2px;
+  margin-top: 0.75rem;
+  background: linear-gradient(90deg, var(--rn-crimson), transparent);
+}
+
+.rn-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
 }

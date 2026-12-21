@@ -9,10 +9,13 @@ import { errorMessage } from '../../core/http-error';
   imports: [FormsModule],
   template: `
     <div class="container py-5" style="max-width: 440px">
-      <div class="card shadow-sm">
+      <div class="card">
         <div class="card-body p-4">
-          <h1 class="h4 mb-1">RAMONET</h1>
-          <p class="text-muted small mb-4">Turn Individual Browsing into Shared Intelligence</p>
+          <div class="rn-brand fs-4 mb-1">RAMONET</div>
+          <p class="text-muted small mb-1">Turn Individual Browsing into Shared Intelligence</p>
+          <p class="text-muted mb-4" style="font-size: 0.7rem">
+            Real-Time Adaptive Multi-User Orchestration for NETworked Collaboration
+          </p>
 
           <ul class="nav nav-pills mb-3">
             <li class="nav-item">

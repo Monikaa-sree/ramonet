@@ -32,12 +32,22 @@ public class EventsController : ControllerBase
         if (!await _events.IsMemberAsync(roomId, CurrentUserId))
             return NotFound();
 
-        var rows = await _db.SessionEvents
-            .Where(e => e.RoomId == roomId && e.Id > afterId)
-            .OrderBy(e => e.Id)
-            .Take(500)
-            .Select(e => new { Event = e, UserName = e.User!.DisplayName })
-            .ToListAsync();
+        var query = _db.SessionEvents.Where(e => e.RoomId == roomId && e.Id > afterId);
+
+        // First load (afterId = 0): the NEWEST 500 events, so a busy room still shows today's activity.
+        // Catch-up after a reconnect (afterId > 0): the events right after the last one we have.
+        var rows = afterId == 0
+            ? (await query
+                .OrderByDescending(e => e.Id)
+                .Take(500)
+                .Select(e => new { Event = e, UserName = e.User!.DisplayName })
+                .ToListAsync())
+                .AsEnumerable().Reverse().ToList()
+            : await query
+                .OrderBy(e => e.Id)
+                .Take(500)
+                .Select(e => new { Event = e, UserName = e.User!.DisplayName })
+                .ToListAsync();
 
         return Ok(rows.Select(r => EventService.ToDto(r.Event, r.UserName)).ToList());
     }
@@ -57,6 +67,14 @@ public class EventsController : ControllerBase
         var text = request.Text.Trim();
         if (text.Length == 0)
             return BadRequest(new { message = "Text cannot be empty." });
+
+        // A page id must belong to THIS room, and a block number cannot be negative.
+        if (request.PageId is not null &&
+            !await _db.Pages.AnyAsync(p => p.Id == request.PageId && p.RoomId == roomId))
+            return BadRequest(new { message = "That page does not belong to this room." });
+
+        if (request.BlockIndex is < 0)
+            return BadRequest(new { message = "Block index cannot be negative." });
 
         var dto = await _events.AddAsync(roomId, userId, request.Type, text, request.PageId, request.BlockIndex);
         return Ok(dto);

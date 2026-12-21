@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -36,6 +37,24 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<SmartJoinService>();
 builder.Services.AddSignalR();
+
+// Page reader: allowlist settings + an HttpClient that only connects to public IPs (SSRF protection).
+builder.Services.Configure<PageReaderOptions>(builder.Configuration.GetSection("PageReader"));
+builder.Services.AddScoped<PageFetcher>();
+builder.Services.AddHttpClient("PageReader", client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(10);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("RAMONET-Reader/1.0");
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,          // PageFetcher follows redirects itself, re-checking each one
+        UseProxy = false,
+        UseCookies = false,
+        AutomaticDecompression = DecompressionMethods.All,
+        ConnectTimeout = TimeSpan.FromSeconds(5),
+        ConnectCallback = SsrfGuard.ConnectAsync,
+    });
 
 // JWT login. The secret key is NOT in this file: it comes from dotnet user-secrets.
 var jwtKey = builder.Configuration["Jwt:Key"];

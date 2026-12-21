@@ -10,7 +10,10 @@ export type EventType =
   | 'Question'
   | 'Decision'
   | 'TaskAdded'
-  | 'TaskCompleted';
+  | 'TaskCompleted'
+  | 'TaskReopened'
+  | 'ScreenShareStarted'
+  | 'ScreenShareStopped';
 
 export interface SessionEvent {
   id: number;
@@ -74,4 +77,43 @@ export interface EventDto {
   pageId: number | null;
   blockIndex: number | null;
   createdAtUtc: string;
+}
+
+// Tasks as the API sends them.
+export interface TaskDto {
+  id: number;
+  title: string;
+  isDone: boolean;
+  createdByName: string;
+}
+
+// Smart Join briefing as the API sends it (rule-based, not AI).
+export interface SmartJoinItemDto {
+  text: string;
+  userName: string;
+}
+
+export interface SmartJoinDto {
+  headline: string;
+  cutoffEventId: number;
+  pages: { title: string; highlights: string[] }[];
+  decisions: SmartJoinItemDto[];
+  discussion: SmartJoinItemDto[];
+  openQuestions: SmartJoinItemDto[];
+  pendingTasks: string[];
+}
+
+// A web page opened in the room (reader view), as the API sends it.
+export interface PageBlockDto {
+  index: number;
+  tag: string; // p, h1..h6, li, blockquote, pre
+  text: string;
+}
+
+export interface PageDto {
+  id: number;
+  url: string;
+  title: string;
+  blocks: PageBlockDto[];
+  fetchedAtUtc: string;
 }

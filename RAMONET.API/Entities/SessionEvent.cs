@@ -29,6 +29,9 @@ public static class EventTypes
     public const string Decision = "Decision";
     public const string TaskAdded = "TaskAdded";
     public const string TaskCompleted = "TaskCompleted";
+    public const string TaskReopened = "TaskReopened";
+    public const string ScreenShareStarted = "ScreenShareStarted";
+    public const string ScreenShareStopped = "ScreenShareStopped";
 
     // Types a user may send directly. The server creates the others itself.
     public static readonly string[] UserCreatable =
